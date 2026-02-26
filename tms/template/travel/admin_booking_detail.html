@@ -1,0 +1,145 @@
+{% extends 'travel/base.html' %}
+
+{% block title %}Booking Details - Travel Management System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="card-title mb-4">
+                        <i class="fas fa-ticket-alt" style="color: var(--primary);"></i> Booking Details (Admin View)
+                    </h2>
+
+                    <!-- Status -->
+                    <div class="alert {% if booking.status == 'confirmed' %}alert-success{% elif booking.status == 'pending' %}alert-warning{% elif booking.status == 'cancelled' %}alert-danger{% endif %}">
+                        <strong>Current Status:</strong>
+                        {% if booking.status == 'pending' %}
+                            <span class="badge badge-pending">Pending Confirmation</span>
+                        {% elif booking.status == 'confirmed' %}
+                            <span class="badge badge-confirmed">Confirmed</span>
+                        {% elif booking.status == 'cancelled' %}
+                            <span class="badge badge-cancelled">Cancelled</span>
+                        {% elif booking.status == 'completed' %}
+                            <span class="badge badge-completed">Completed</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- User Information -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>User Information</h5>
+                            <p>
+                                <strong>Name:</strong> {{ booking.user.first_name }} {{ booking.user.last_name }}<br>
+                                <strong>Email:</strong> {{ booking.user.email }}<br>
+                                <strong>Phone:</strong> {{ booking.user.profile.phone }}<br>
+                                <strong>Member Since:</strong> {{ booking.user.date_joined|date:"M d, Y" }}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Booking Information</h5>
+                            <p>
+                                <strong>Booking ID:</strong> #{{ booking.id }}<br>
+                                <strong>Booking Date:</strong> {{ booking.booking_date|date:"M d, Y H:i" }}<br>
+                                <strong>Last Updated:</strong> {{ booking.updated_at|date:"M d, Y H:i" }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Package Details -->
+                    <div class="card mb-4" style="background-color: var(--light); border: none;">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">
+                                <i class="fas fa-plane"></i> Package Details
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p>
+                                        <strong>Package:</strong> {{ booking.package.name }}<br>
+                                        <strong>Destination:</strong> {{ booking.package.destination }}<br>
+                                        <strong>Duration:</strong> {{ booking.package.duration }} days
+                                    </p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p>
+                                        <strong>Description:</strong><br>
+                                        {{ booking.package.description|truncatewords:25 }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Travel Details -->
+                    <div class="card mb-4" style="background-color: var(--light); border: none;">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">
+                                <i class="fas fa-calendar"></i> Travel Details
+                            </h5>
+                            <p>
+                                <strong>Travel Date:</strong> {{ booking.travel_date|date:"M d, Y" }}<br>
+                                <strong>Number of Travelers:</strong> {{ booking.number_of_travelers }}<br>
+                                <strong>Days Until Travel:</strong> 
+                                {% if booking.travel_date > today %}
+                                    {{ booking.travel_date|timeuntil }} remaining
+                                {% else %}
+                                    Trip in progress or completed
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Price Details -->
+                    <div class="card mb-4" style="background-color: var(--light); border: none;">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">
+                                <i class="fas fa-dollar-sign"></i> Price Details
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p>
+                                        <strong>Price per person:</strong> ${{ booking.package.price }}<br>
+                                        <strong>Number of travelers:</strong> {{ booking.number_of_travelers }}<br>
+                                    </p>
+                                </div>
+                                <div class="col-md-6" style="text-align: right;">
+                                    <h4 style="color: var(--success);">
+                                        <strong>Total: ${{ booking.total_price }}</strong>
+                                    </h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Special Requests -->
+                    {% if booking.special_requests %}
+                        <div class="card mb-4" style="background-color: var(--light); border: none;">
+                            <div class="card-body">
+                                <h5>Special Requests</h5>
+                                <p>{{ booking.special_requests }}</p>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Actions -->
+                    <div class="mt-4">
+                        <a href="{% url 'update_booking_status' booking.id %}" class="btn btn-warning">
+                            <i class="fas fa-edit"></i> Update Status
+                        </a>
+                        <a href="{% url 'manage_bookings' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-arrow-left"></i> Back to Bookings
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .badge {
+        padding: 0.5rem 0.75rem;
+    }
+</style>
+{% endblock %}

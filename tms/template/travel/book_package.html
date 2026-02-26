@@ -1,0 +1,151 @@
+{% extends 'travel/base.html' %}
+
+{% block title %}Book {{ package.name }} - Travel Management System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Package Details -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="package-image" style="height: 300px;">
+                    {% if package.image %}
+                        <img src="{{ package.image.url }}" alt="{{ package.name }}">
+                    {% else %}
+                        <div class="text-center package-icon" style="font-size: 100px;">
+                            <i class="fas fa-plane"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <h2 class="card-title">{{ package.name }}</h2>
+                    <p class="text-muted mb-3">
+                        <i class="fas fa-map-marker-alt"></i> {{ package.destination }}
+                    </p>
+                    
+                    <div class="mb-3">
+                        <h5>Description</h5>
+                        <p>{{ package.description }}</p>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h5>Duration</h5>
+                            <p><strong>{{ package.duration }} days</strong></p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Price per person</h5>
+                            <p style="font-size: 1.5rem; color: var(--success);"><strong>${{ package.price }}</strong></p>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> The total price will be calculated based on the number of travelers
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Form -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="card-title mb-4">
+                        <i class="fas fa-calendar-alt"></i> Complete Your Booking
+                    </h3>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="mb-4">
+                            <label for="{{ form.travel_date.id_for_label }}" class="form-label">
+                                <i class="fas fa-calendar"></i> Travel Date
+                            </label>
+                            {{ form.travel_date }}
+                            {% if form.travel_date.errors %}
+                                <small class="text-danger d-block mt-1">
+                                    {% for error in form.travel_date.errors %}{{ error }}{% endfor %}
+                                </small>
+                            {% endif %}
+                            <small class="form-text text-muted d-block mt-1">
+                                {{ form.travel_date.help_text }}
+                            </small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.number_of_travelers.id_for_label }}" class="form-label">
+                                <i class="fas fa-users"></i> Number of Travelers
+                            </label>
+                            {{ form.number_of_travelers }}
+                            {% if form.number_of_travelers.errors %}
+                                <small class="text-danger d-block mt-1">
+                                    {% for error in form.number_of_travelers.errors %}{{ error }}{% endfor %}
+                                </small>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.special_requests.id_for_label }}" class="form-label">
+                                <i class="fas fa-pencil"></i> Special Requests (Optional)
+                            </label>
+                            {{ form.special_requests }}
+                            {% if form.special_requests.errors %}
+                                <small class="text-danger d-block mt-1">
+                                    {% for error in form.special_requests.errors %}{{ error }}{% endfor %}
+                                </small>
+                            {% endif %}
+                        </div>
+
+                        <!-- Price Summary -->
+                        <div class="alert alert-light border mb-4">
+                            <h5 class="mb-3">Price Summary</h5>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Price per person:</span>
+                                <span><strong>${{ package.price }}</strong></span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Number of travelers:</span>
+                                <span id="travelers-count"><strong>1</strong></span>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between" style="font-size: 1.1rem;">
+                                <span>Total Price:</span>
+                                <span style="color: var(--success);"><strong id="total-price">${{ package.price }}</strong></span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2" style="font-size: 1.1rem;">
+                            <i class="fas fa-lock"></i> Confirm Booking
+                        </button>
+
+                        <a href="{% url 'packages_list' %}" class="btn btn-outline-primary w-100 mt-3">
+                            <i class="fas fa-arrow-left"></i> Back to Packages
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const pricePerPerson = {{ package.price|default:0 }};
+    const travelersInput = document.querySelector('[name="number_of_travelers"]');
+    
+    function updatePrice() {
+        const travelers = parseInt(travelersInput.value) || 1;
+        const totalPrice = (pricePerPerson * travelers).toFixed(2);
+        document.getElementById('total-price').textContent = '$' + totalPrice;
+        document.getElementById('travelers-count').textContent = '<strong>' + travelers + '</strong>';
+    }
+    
+    travelersInput.addEventListener('change', updatePrice);
+    travelersInput.addEventListener('input', updatePrice);
+</script>
+
+<style>
+    .form-control, .form-select {
+        background-color: #f9fafb;
+    }
+</style>
+{% endblock %}

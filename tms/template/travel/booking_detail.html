@@ -1,0 +1,166 @@
+{% extends 'travel/base.html' %}
+
+{% block title %}Booking Details - Travel Management System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <h2 class="card-title mb-4">
+                        <i class="fas fa-ticket-alt" style="color: var(--primary);"></i> Booking Details
+                    </h2>
+
+                    <!-- Status -->
+                    <div class="alert {% if booking.status == 'confirmed' %}alert-success{% elif booking.status == 'pending' %}alert-warning{% elif booking.status == 'cancelled' %}alert-danger{% endif %}">
+                        <strong>Booking Status:</strong>
+                        {% if booking.status == 'pending' %}
+                            <span class="badge badge-pending">Pending Confirmation</span>
+                        {% elif booking.status == 'confirmed' %}
+                            <span class="badge badge-confirmed">Confirmed</span>
+                        {% elif booking.status == 'cancelled' %}
+                            <span class="badge badge-cancelled">Cancelled</span>
+                        {% elif booking.status == 'completed' %}
+                            <span class="badge badge-completed">Completed</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Booking Info -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>Booking Information</h5>
+                            <p>
+                                <strong>Booking ID:</strong> #{{ booking.id }}<br>
+                                <strong>Booking Date:</strong> {{ booking.booking_date|date:"M d, Y H:i" }}<br>
+                                <strong>Booking Status:</strong> 
+                                {% if booking.status == 'pending' %}
+                                    <span class="badge badge-pending">Pending</span>
+                                {% elif booking.status == 'confirmed' %}
+                                    <span class="badge badge-confirmed">Confirmed</span>
+                                {% elif booking.status == 'cancelled' %}
+                                    <span class="badge badge-cancelled">Cancelled</span>
+                                {% else %}
+                                    <span class="badge badge-completed">{{ booking.get_status_display }}</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Travel Information</h5>
+                            <p>
+                                <strong>Travel Date:</strong> {{ booking.travel_date|date:"M d, Y" }}<br>
+                                <strong>Number of Travelers:</strong> {{ booking.number_of_travelers }}<br>
+                                <strong>Days Until Travel:</strong> 
+                                {% with days_left=booking.travel_date|add:"-0" %}
+                                    {% if booking.travel_date > today %}
+                                        {{ booking.travel_date|timeuntil }} remaining
+                                    {% else %}
+                                        Trip has started
+                                    {% endif %}
+                                {% endwith %}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Package Details -->
+                    <div class="card mb-4" style="background-color: var(--light); border: none;">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">
+                                <i class="fas fa-plane"></i> Package Details
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p>
+                                        <strong>Package:</strong> {{ booking.package.name }}<br>
+                                        <strong>Destination:</strong> {{ booking.package.destination }}<br>
+                                        <strong>Duration:</strong> {{ booking.package.duration }} days
+                                    </p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p>
+                                        <strong>Description:</strong><br>
+                                        {{ booking.package.description|truncatewords:20 }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Price Details -->
+                    <div class="card mb-4" style="background-color: var(--light); border: none;">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">
+                                <i class="fas fa-dollar-sign"></i> Price Details
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p>
+                                        <strong>Price per person:</strong> ${{ booking.package.price }}<br>
+                                        <strong>Number of travelers:</strong> {{ booking.number_of_travelers }}<br>
+                                    </p>
+                                </div>
+                                <div class="col-md-6" style="text-align: right;">
+                                    <h4 style="color: var(--success);">
+                                        <strong>Total: ${{ booking.total_price }}</strong>
+                                    </h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Special Requests -->
+                    {% if booking.special_requests %}
+                        <div class="card mb-4" style="background-color: var(--light); border: none;">
+                            <div class="card-body">
+                                <h5>Special Requests</h5>
+                                <p>{{ booking.special_requests }}</p>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Actions -->
+                    <div class="mt-4">
+                        {% if booking.status in 'pending,confirmed' %}
+                            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#cancelModal">
+                                <i class="fas fa-times"></i> Cancel Booking
+                            </button>
+                        {% endif %}
+                        <a href="{% url 'my_bookings' %}" class="btn btn-outline-primary">
+                            <i class="fas fa-arrow-left"></i> Back to Bookings
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cancel Modal -->
+<div class="modal fade" id="cancelModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="{% url 'cancel_booking' booking.id %}">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title">Cancel Booking</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to cancel this booking?</p>
+                    <p class="text-muted">This action will change your booking status to "Cancelled".</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep Booking</button>
+                    <button type="submit" class="btn btn-danger">Cancel Booking</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .badge {
+        padding: 0.5rem 0.75rem;
+    }
+</style>
+{% endblock %}

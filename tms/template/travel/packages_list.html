@@ -1,0 +1,79 @@
+{% extends 'travel/base.html' %}
+
+{% block title %}Packages - Travel Management System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4">
+        <i class="fas fa-box" style="color: var(--primary);"></i> Available Packages
+    </h1>
+
+    <!-- Search and Filter -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-6">
+                            <input type="text" name="q" class="form-control" placeholder="Search packages..." value="{{ query }}">
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" name="min_price" class="form-control" placeholder="Min Price" value="{{ min_price }}">
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" name="max_price" class="form-control" placeholder="Max Price" value="{{ max_price }}">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Packages Grid -->
+    {% if packages %}
+        <div class="row">
+            {% for package in packages %}
+                <div class="col-md-4 mb-4">
+                    <div class="card package-card">
+                        <div class="package-image">
+                            {% if package.image %}
+                                <img src="{{ package.image.url }}" alt="{{ package.name }}">
+                            {% else %}
+                                <div class="text-center package-icon">
+                                    <i class="fas fa-plane"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="card-body package-body">
+                            <div class="package-destination">
+                                <i class="fas fa-map-marker-alt"></i> {{ package.destination }}
+                            </div>
+                            <h5 class="package-title">{{ package.name }}</h5>
+                            <p class="package-description">{{ package.description|truncatewords:20 }}</p>
+                            <div class="package-details">
+                                <span><i class="fas fa-calendar"></i> {{ package.duration }} days</span>
+                                <span><i class="fas fa-star"></i> 4.8/5</span>
+                            </div>
+                            <div class="package-price">
+                                ${{ package.price }}
+                            </div>
+                            <a href="{% url 'book_package' package.id %}" class="btn btn-primary w-100">
+                                <i class="fas fa-check"></i> Book Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center">
+            <i class="fas fa-info-circle"></i> No packages found matching your criteria.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

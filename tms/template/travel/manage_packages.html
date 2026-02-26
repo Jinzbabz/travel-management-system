@@ -1,0 +1,72 @@
+{% extends 'travel/base.html' %}
+
+{% block title %}Manage Packages - Travel Management System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h1>
+            <i class="fas fa-box" style="color: var(--primary);"></i> Manage Packages
+        </h1>
+        <a href="{% url 'add_package' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add New Package
+        </a>
+    </div>
+
+    {% if packages %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead style="background-color: var(--light);">
+                    <tr>
+                        <th>Package Name</th>
+                        <th>Destination</th>
+                        <th>Duration</th>
+                        <th>Price</th>
+                        <th>Available</th>
+                        <th>Bookings</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for package in packages %}
+                        <tr>
+                            <td>
+                                <strong>{{ package.name }}</strong><br>
+                                <small class="text-muted">{{ package.description|truncatewords:10 }}</small>
+                            </td>
+                            <td>{{ package.destination }}</td>
+                            <td>{{ package.duration }} days</td>
+                            <td>${{ package.price }}</td>
+                            <td>
+                                {% if package.available %}
+                                    <span class="badge bg-success">Yes</span>
+                                {% else %}
+                                    <span class="badge bg-danger">No</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge bg-info">{{ package.bookings.count }}</span>
+                            </td>
+                            <td>{{ package.created_at|date:"M d, Y" }}</td>
+                            <td>
+                                <a href="{% url 'edit_package' package.id %}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'delete_package' package.id %}" class="btn btn-sm btn-danger">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center">
+            <i class="fas fa-info-circle"></i> No packages available. 
+            <a href="{% url 'add_package' %}">Create a new package</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

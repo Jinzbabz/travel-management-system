@@ -1,0 +1,173 @@
+{% extends 'travel/base.html' %}
+
+{% block title %}Admin Dashboard - Travel Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-5">
+    <h1 class="mb-5">
+        <i class="fas fa-tachometer-alt" style="color: var(--primary);"></i> Admin Dashboard
+    </h1>
+
+    <!-- Stats Row -->
+    <div class="row mb-5">
+        <div class="col-md-3 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 style="color: var(--primary); font-size: 2rem;">{{ total_packages }}</h3>
+                            <p class="mb-0">Total Packages</p>
+                        </div>
+                        <i class="fas fa-box" style="font-size: 2.5rem; color: var(--light);"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 style="color: var(--success); font-size: 2rem;">{{ total_bookings }}</h3>
+                            <p class="mb-0">Total Bookings</p>
+                        </div>
+                        <i class="fas fa-calendar" style="font-size: 2.5rem; color: var(--light);"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 style="color: var(--warning); font-size: 2rem;">{{ total_users }}</h3>
+                            <p class="mb-0">Total Users</p>
+                        </div>
+                        <i class="fas fa-users" style="font-size: 2.5rem; color: var(--light);"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h3 style="color: #8b5cf6; font-size: 2rem;">${{ total_revenue }}</h3>
+                            <p class="mb-0">Total Revenue</p>
+                        </div>
+                        <i class="fas fa-dollar-sign" style="font-size: 2.5rem; color: var(--light);"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Secondary Stats -->
+    <div class="row mb-5">
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Booking Status Overview</h5>
+                    <div class="row text-center mt-4">
+                        <div class="col-md-6">
+                            <h3 style="color: var(--warning);">{{ pending_bookings }}</h3>
+                            <p>Pending Bookings</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h3 style="color: var(--success);">{{ confirmed_bookings }}</h3>
+                            <p>Confirmed Bookings</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Quick Actions</h5>
+                    <div class="mt-3">
+                        <a href="{% url 'add_package' %}" class="btn btn-primary w-100 mb-2">
+                            <i class="fas fa-plus"></i> Add New Package
+                        </a>
+                        <a href="{% url 'manage_bookings' %}" class="btn btn-outline-primary w-100 mb-2">
+                            <i class="fas fa-list"></i> View All Bookings
+                        </a>
+                        <a href="{% url 'manage_users' %}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-users"></i> Manage Users
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Bookings -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">Recent Bookings</h5>
+                    {% if recent_bookings %}
+                        <div class="table-responsive">
+                            <table class="table table-hover table-sm">
+                                <thead style="background-color: var(--light);">
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Package</th>
+                                        <th>Travel Date</th>
+                                        <th>Total Price</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for booking in recent_bookings %}
+                                        <tr>
+                                            <td>
+                                                {{ booking.user.first_name }} {{ booking.user.last_name }}<br>
+                                                <small class="text-muted">{{ booking.user.email }}</small>
+                                            </td>
+                                            <td>{{ booking.package.name }}</td>
+                                            <td>{{ booking.travel_date|date:"M d, Y" }}</td>
+                                            <td><strong>${{ booking.total_price }}</strong></td>
+                                            <td>
+                                                {% if booking.status == 'pending' %}
+                                                    <span class="badge badge-pending">Pending</span>
+                                                {% elif booking.status == 'confirmed' %}
+                                                    <span class="badge badge-confirmed">Confirmed</span>
+                                                {% elif booking.status == 'cancelled' %}
+                                                    <span class="badge badge-cancelled">Cancelled</span>
+                                                {% else %}
+                                                    <span class="badge badge-completed">{{ booking.get_status_display }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <a href="{% url 'admin_booking_detail' booking.id %}" class="btn btn-sm btn-outline-primary">
+                                                    View
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <a href="{% url 'manage_bookings' %}" class="btn btn-outline-primary mt-3">
+                            View All Bookings
+                        </a>
+                    {% else %}
+                        <p class="text-muted">No recent bookings</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .badge {
+        padding: 0.5rem 0.75rem;
+    }
+</style>
+{% endblock %}

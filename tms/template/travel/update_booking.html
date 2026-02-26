@@ -1,0 +1,77 @@
+{% extends 'travel/base.html' %}
+
+{% block title %}Update Booking Status - Travel Management System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body p-5">
+                    <h2 class="card-title mb-4">
+                        <i class="fas fa-edit" style="color: var(--primary);"></i> Update Booking Status
+                    </h2>
+
+                    <div class="mb-4 p-3" style="background-color: var(--light); border-radius: 8px;">
+                        <h5 class="mb-3">Booking Information</h5>
+                        <p>
+                            <strong>User:</strong> {{ booking.user.first_name }} {{ booking.user.last_name }}<br>
+                            <strong>Email:</strong> {{ booking.user.email }}<br>
+                            <strong>Package:</strong> {{ booking.package.name }}<br>
+                            <strong>Travel Date:</strong> {{ booking.travel_date|date:"M d, Y" }}<br>
+                            <strong>Travelers:</strong> {{ booking.number_of_travelers }}<br>
+                            <strong>Total Price:</strong> ${{ booking.total_price }}
+                        </p>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label for="status" class="form-label">
+                                <i class="fas fa-info-circle"></i> New Status
+                            </label>
+                            <select name="status" id="status" class="form-select" required>
+                                <option value="">-- Select Status --</option>
+                                <option value="pending" {% if booking.status == 'pending' %}selected{% endif %}>Pending</option>
+                                <option value="confirmed" {% if booking.status == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                                <option value="cancelled" {% if booking.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                                <option value="completed" {% if booking.status == 'completed' %}selected{% endif %}>Completed</option>
+                            </select>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> 
+                            <strong>Current Status:</strong> 
+                            {% if booking.status == 'pending' %}
+                                <span class="badge badge-pending">Pending</span>
+                            {% elif booking.status == 'confirmed' %}
+                                <span class="badge badge-confirmed">Confirmed</span>
+                            {% elif booking.status == 'cancelled' %}
+                                <span class="badge badge-cancelled">Cancelled</span>
+                            {% else %}
+                                <span class="badge badge-completed">{{ booking.get_status_display }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Update Status
+                            </button>
+                            <a href="{% url 'manage_bookings' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-arrow-left"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .badge {
+        padding: 0.5rem 0.75rem;
+    }
+</style>
+{% endblock %}

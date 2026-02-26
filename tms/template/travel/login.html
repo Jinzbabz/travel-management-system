@@ -1,0 +1,71 @@
+{% extends 'travel/base.html' %}
+
+{% block title %}Login - Travel Management System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card">
+                <div class="card-body p-5">
+                    <h2 class="card-title mb-4 text-center">
+                        <i class="fas fa-sign-in-alt" style="color: var(--primary);"></i> User Login
+                    </h2>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.email.id_for_label }}" class="form-label">
+                                <i class="fas fa-envelope"></i> Email Address
+                            </label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                <small class="text-danger d-block mt-1">
+                                    {% for error in form.email.errors %}{{ error }}{% endfor %}
+                                </small>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.password.id_for_label }}" class="form-label">
+                                <i class="fas fa-lock"></i> Password
+                            </label>
+                            {{ form.password }}
+                            {% if form.password.errors %}
+                                <small class="text-danger d-block mt-1">
+                                    {% for error in form.password.errors %}{{ error }}{% endfor %}
+                                </small>
+                            {% endif %}
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </button>
+                    </form>
+
+                    <hr class="my-4">
+                    <p class="text-center mb-2">
+                        Don't have an account? 
+                        <a href="{% url 'signup' %}" style="color: var(--primary);">
+                            <strong>Sign up here</strong>
+                        </a>
+                    </p>
+                    <p class="text-center mb-0">
+                        Are you an admin? 
+                        <a href="{% url 'admin_login' %}" style="color: var(--primary);">
+                            <strong>Admin login</strong>
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control {
+        background-color: #f9fafb;
+    }
+</style>
+{% endblock %}
